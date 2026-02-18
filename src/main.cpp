@@ -99,34 +99,55 @@ int main() {
 	glad_glDeleteShader(vertexShader);
 	glad_glDeleteShader(fragmentShader);
 
-	const float triangle[] = {
-		-0.5f, -0.5f, 0.0f, // Row 1
-		0.5f,  -0.5f, 0.0f, // Row 2
-		0.0f,  0.5f,  0.0f, // Row 3
+	const float vertices[] = {
+		0.5f,  0.5f,  0.0f, // top right
+		0.5f,  -0.5f, 0.0f, // bottom right
+		-0.5f, -0.5f, 0.0f, // bottom left
+		-0.5f, 0.5f,  0.0f	// top left
 	};
+
+	const unsigned int indices[] = {
+		0, 1, 3, //
+		1, 2, 3	 //
+	};
+
+	unsigned int EBO;
+	glad_glGenBuffers(1, &EBO);
 
 	unsigned int VAO;
 	glad_glGenVertexArrays(1, &VAO);
-	glad_glBindVertexArray(VAO);
 
 	unsigned int VBO;
 	glad_glGenBuffers(1, &VBO);
 
+	glad_glBindVertexArray(VAO);
+
 	glad_glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glad_glBufferData(GL_ARRAY_BUFFER, sizeof(triangle), triangle, GL_STATIC_DRAW);
+	glad_glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+	glad_glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glad_glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
 	glad_glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), 0);
 	glad_glEnableVertexAttribArray(0);
 
+	int mode = GL_FILL;
+
 	while (!glfwWindowShouldClose(window)) {
 		if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) glfwSetWindowShouldClose(window, true);
+		if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
+			mode = mode == GL_FILL ? GL_LINE : GL_FILL;
+		}
 
 		glad_glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glad_glClear(GL_COLOR_BUFFER_BIT);
 
+		glad_glPolygonMode(GL_FRONT_AND_BACK, mode);
+
 		glad_glUseProgram(shaderProgram);
 		glad_glBindVertexArray(VAO);
-		glad_glDrawArrays(GL_TRIANGLES, 0, 3);
+		glad_glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glad_glBindVertexArray(0);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
