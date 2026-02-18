@@ -79,17 +79,6 @@ int main() {
 
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-	const float triangle[] = {
-		-0.5f, -0.5f, 0.0f, // Row 1
-		0.5f,  -0.5f, 0.0f, // Row 2
-		0.0f,  0.5f,  0.0f, // Row 3
-	};
-
-	unsigned int VBO;
-	glGenBuffers(1, &VBO);
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(triangle), triangle, GL_STATIC_DRAW);
-
 	unsigned int vertexShader = createShader("shaders/basic.vert", GL_VERTEX_SHADER);
 	unsigned int fragmentShader = createShader("shaders/basic.frag", GL_FRAGMENT_SHADER);
 	unsigned int shaderProgram = glCreateProgram();
@@ -107,15 +96,37 @@ int main() {
 		LOGE("Failed to link shader program: " << infoLog);
 	}
 
-	glad_glUseProgram(shaderProgram);
 	glad_glDeleteShader(vertexShader);
 	glad_glDeleteShader(fragmentShader);
+
+	const float triangle[] = {
+		-0.5f, -0.5f, 0.0f, // Row 1
+		0.5f,  -0.5f, 0.0f, // Row 2
+		0.0f,  0.5f,  0.0f, // Row 3
+	};
+
+	unsigned int VAO;
+	glad_glGenVertexArrays(1, &VAO);
+	glad_glBindVertexArray(VAO);
+
+	unsigned int VBO;
+	glad_glGenBuffers(1, &VBO);
+
+	glad_glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glad_glBufferData(GL_ARRAY_BUFFER, sizeof(triangle), triangle, GL_STATIC_DRAW);
+
+	glad_glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), 0);
+	glad_glEnableVertexAttribArray(0);
 
 	while (!glfwWindowShouldClose(window)) {
 		if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) glfwSetWindowShouldClose(window, true);
 
-		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glad_glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+		glad_glClear(GL_COLOR_BUFFER_BIT);
+
+		glad_glUseProgram(shaderProgram);
+		glad_glBindVertexArray(VAO);
+		glad_glDrawArrays(GL_TRIANGLES, 0, 3);
 
 		glfwSwapBuffers(window);
 		glfwPollEvents();
